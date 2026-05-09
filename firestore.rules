@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Only logged-in users can place an order
+    // Users can only read/update their own orders
+    match /orders/{orderId} {
+      allow create: if request.auth != null;
+      allow read, update: if request.auth != null
+                          && request.auth.uid == resource.data.userId;
+    }
+  }
+}
